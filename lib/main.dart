@@ -12,9 +12,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(
-    ChangeNotifierProvider<ProviderClass>(
-      create: (_) => ProviderClass(),
-      child: const MyApp(),
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (context) => ProviderClass())],
+      child: MyApp(),
     ),
   );
 }

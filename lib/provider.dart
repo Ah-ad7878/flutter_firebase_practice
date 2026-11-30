@@ -23,7 +23,7 @@ class ProviderClass extends ChangeNotifier {
         );
   }
 
-  //create data upload function
+  //create function for upload data
   Future<void> addStudents(ModelClass student) async {
     _isLoading = true;
     notifyListeners();
