@@ -10,6 +10,6 @@ class UpdateData extends StatefulWidget {
 class _UpdateDataState extends State<UpdateData> {
   @override
   Widget build(BuildContext context) {
-    return Container();
+    return Scaffold();
   }
 }
