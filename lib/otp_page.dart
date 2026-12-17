@@ -1,6 +1,9 @@
 import 'package:flutter_firebase_practice/auth_header.dart';
+import 'package:flutter_firebase_practice/authentication_provider.dart';
+import 'package:flutter_firebase_practice/home_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 class OtpPage extends StatefulWidget {
   final String phone;
@@ -44,6 +47,7 @@ class _OtpPageState extends State<OtpPage> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<AuthenticationProvider>();
     final primary = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
@@ -107,31 +111,37 @@ class _OtpPageState extends State<OtpPage> {
                 const SizedBox(height: 28),
                 PrimaryButton(
                   text: 'Verify',
-                  // isLoading: context.watch<AuthProvider>().isLoading,
-                  onPressed: () {
+                  onPressed: () async {
                     if (_otp.length == _length) {
-                      // TODO (Provider): verify OTP -> use _otp
+                      final success = await provider.verifyOtp(otpCode: _otp);
+
+                      if (!context.mounted) return;
+
+                      if (success) {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (_) => const HomePage()),
+                          (route) => false,
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              provider.errorMessage ?? 'Invalid OTP',
+                            ),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please enter 6-digit OTP'),
+                          backgroundColor: Colors.orange,
+                        ),
+                      );
                     }
                   },
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Didn't receive the code?",
-                      style: TextStyle(color: Colors.grey.shade600),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        // TODO (Provider): resend OTP
-                      },
-                      child: const Text(
-                        'Resend',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),

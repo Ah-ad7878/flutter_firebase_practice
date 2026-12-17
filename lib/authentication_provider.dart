@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 class AuthenticationProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
-  String? _verificationId;
 
   String? _userName;
   String? _userEmail;
@@ -57,7 +56,6 @@ class AuthenticationProvider extends ChangeNotifier {
         throw Exception('Account already exists with this email');
       }
 
-      // User ka saara data save ho gaya
       _registeredUsers[email] = {
         'name': name.trim(),
         'email': email.trim(),
@@ -65,7 +63,6 @@ class AuthenticationProvider extends ChangeNotifier {
         'phone': phone?.trim() ?? '',
       };
 
-      // Current logged-in user set karein
       _userName = name.trim();
       _userEmail = email.trim();
       _currentPhoneNumber = phone?.trim();
@@ -79,7 +76,8 @@ class AuthenticationProvider extends ChangeNotifier {
     }
   }
 
-  // LOGIN: Saved data ke saath check kar ke login karne ke liye
+  //email and pass ka sath loin karna
+
   Future<bool> loginWithEmail({
     required String email,
     required String password,
@@ -97,7 +95,6 @@ class AuthenticationProvider extends ChangeNotifier {
         throw Exception('Incorrect password');
       }
 
-      // Saved user data load karein
       final user = _registeredUsers[email]!;
       _userName = user['name'];
       _userEmail = user['email'];
@@ -140,7 +137,6 @@ class AuthenticationProvider extends ChangeNotifier {
       }
 
       _currentPhoneNumber = phoneNumber;
-      _verificationId = 'dummy_ver_id_123';
       _setLoading(false);
       return true;
     } catch (e) {
@@ -173,7 +169,6 @@ class AuthenticationProvider extends ChangeNotifier {
     _userName = null;
     _userEmail = null;
     _currentPhoneNumber = null;
-    _verificationId = null;
     _errorMessage = null;
     notifyListeners();
   }

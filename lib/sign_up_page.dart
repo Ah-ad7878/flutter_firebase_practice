@@ -1,5 +1,8 @@
+import 'package:flutter_firebase_practice/authentication_provider.dart';
+import 'package:flutter_firebase_practice/home_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_firebase_practice/auth_header.dart';
+import 'package:provider/provider.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -25,6 +28,8 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<AuthenticationProvider>();
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -77,10 +82,32 @@ class _SignupPageState extends State<SignupPage> {
 
                   PrimaryButton(
                     text: 'Sign Up',
-                    // isLoading: context.watch<AuthProvider>().isLoading,
-                    onPressed: () {
+
+                    onPressed: () async {
                       if (_formKey.currentState!.validate()) {
-                        // TODO (Provider): register with email & password
+                        final scusses = await provider.signUpWithEmail(
+                          name: _nameController.text.trim(),
+                          email: _emailController.text.trim(),
+                          password: _passwordController.text.trim(),
+                        );
+
+                        if (!context.mounted) return;
+
+                        if (scusses) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => HomePage()),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                provider.errorMessage ?? 'Signup Failed',
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
                       }
                     },
                   ),

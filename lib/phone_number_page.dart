@@ -1,5 +1,7 @@
 import 'package:flutter_firebase_practice/auth_header.dart';
+import 'package:flutter_firebase_practice/authentication_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 import 'otp_page.dart';
 
@@ -22,6 +24,8 @@ class _PhonePageState extends State<PhonePage> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<AuthenticationProvider>();
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -55,17 +59,33 @@ class _PhonePageState extends State<PhonePage> {
                   const SizedBox(height: 28),
                   PrimaryButton(
                     text: 'Send OTP',
-                    // isLoading: context.watch<AuthProvider>().isLoading,
-                    onPressed: () {
+
+                    onPressed: () async {
                       if (_formKey.currentState!.validate()) {
-                        // TODO (Provider): send OTP to phone number
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                OtpPage(phone: '+92 ${_phoneController.text}'),
-                          ),
+                        final success = await provider.sendOtp(
+                          phoneNumber: _phoneController.text.trim(),
                         );
+
+                        if (!context.mounted) return;
+
+                        if (success) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  OtpPage(phone: _phoneController.text.trim()),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                provider.errorMessage ?? 'Failed to send OTP',
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
                       }
                     },
                   ),

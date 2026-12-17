@@ -68,9 +68,7 @@ class _LoginPageState extends State<LoginPage> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () {
-                        // TODO: Forgot password
-                      },
+                      onPressed: () {},
                       child: const Text('Forgot password?'),
                     ),
                   ),
@@ -89,9 +87,7 @@ class _LoginPageState extends State<LoginPage> {
                         if (success) {
                           Navigator.pushReplacement(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const HomePage(),
-                            ),
+                            MaterialPageRoute(builder: (_) => const HomePage()),
                           );
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -122,8 +118,26 @@ class _LoginPageState extends State<LoginPage> {
                         color: Color(0xFFDB4437),
                       ),
                     ),
-                    onPressed: () {
-                      // TODO (Provider): Google sign in
+                    onPressed: () async {
+                      final scusses = await provider.loginWithGoogle();
+
+                      if (!context.mounted) return;
+
+                      if (scusses) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => HomePage()),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              provider.errorMessage ?? 'Google Login Failed',
+                            ),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
                     },
                   ),
                   const SizedBox(height: 12),
