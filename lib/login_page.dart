@@ -1,7 +1,10 @@
 import 'package:flutter_firebase_practice/auth_header.dart';
+import 'package:flutter_firebase_practice/authentication_provider.dart';
+import 'package:flutter_firebase_practice/home_page.dart';
 import 'package:flutter_firebase_practice/phone_number_page.dart';
 import 'package:flutter_firebase_practice/sign_up_page.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -24,6 +27,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<AuthenticationProvider>();
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -72,10 +77,32 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 8),
                   PrimaryButton(
                     text: 'Login',
-                    // isLoading: context.watch<AuthProvider>().isLoading,
-                    onPressed: () {
+                    onPressed: () async {
                       if (_formKey.currentState!.validate()) {
-                        // TODO (Provider): login with email & password
+                        final success = await provider.loginWithEmail(
+                          email: _emailController.text.trim(),
+                          password: _passwordController.text.trim(),
+                        );
+
+                        if (!context.mounted) return;
+
+                        if (success) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const HomePage(),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                provider.errorMessage ?? 'Login Failed',
+                              ),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
                       }
                     },
                   ),

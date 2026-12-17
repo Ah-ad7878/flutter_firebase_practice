@@ -13,14 +13,13 @@ class _SignupPageState extends State<SignupPage> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmController = TextEditingController();
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _confirmController.dispose();
+
     super.dispose();
   }
 
@@ -74,17 +73,8 @@ class _SignupPageState extends State<SignupPage> {
                         ? 'Minimum 6 characters'
                         : null,
                   ),
-                  const SizedBox(height: 16),
-                  AuthTextField(
-                    label: 'Confirm Password',
-                    icon: Icons.lock_reset_outlined,
-                    controller: _confirmController,
-                    isPassword: true,
-                    validator: (v) => v != _passwordController.text
-                        ? 'Passwords do not match'
-                        : null,
-                  ),
                   const SizedBox(height: 28),
+
                   PrimaryButton(
                     text: 'Sign Up',
                     // isLoading: context.watch<AuthProvider>().isLoading,
