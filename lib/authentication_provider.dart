@@ -10,6 +10,7 @@ class AuthenticationProvider extends ChangeNotifier {
   String? _verificationId;
   String? _userName;
   String? _currentPhoneNumber;
+  bool _isGoogleInitialized = false;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -98,8 +99,10 @@ class AuthenticationProvider extends ChangeNotifier {
 
     try {
       final GoogleSignIn googleSignIn = GoogleSignIn.instance;
-      await googleSignIn.initialize();
-
+      if (!_isGoogleInitialized) {
+        await googleSignIn.initialize();
+        _isGoogleInitialized = true;
+      }
       final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 

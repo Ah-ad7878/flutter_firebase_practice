@@ -113,11 +113,11 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     onPressed: () async {
-                      final scusses = await provider.loginWithGoogle();
+                      final success = await provider.loginWithGoogle();
 
                       if (!context.mounted) return;
 
-                      if (scusses) {
+                      if (!success) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
