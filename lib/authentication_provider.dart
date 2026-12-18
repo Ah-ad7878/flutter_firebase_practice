@@ -1,20 +1,22 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthenticationProvider extends ChangeNotifier {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
   bool _isLoading = false;
   String? _errorMessage;
-
+  String? _verificationId;
   String? _userName;
-  String? _userEmail;
   String? _currentPhoneNumber;
-
-  final Map<String, Map<String, String>> _registeredUsers = {};
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  String? get userName => _userName;
-  String? get userEmail => _userEmail;
-  String? get currentPhoneNumber => _currentPhoneNumber;
+  String? get userName => _userName ?? _auth.currentUser?.displayName;
+  String? get userEmail => _auth.currentUser?.email;
+  String? get currentPhoneNumber =>
+      _currentPhoneNumber ?? _auth.currentUser?.phoneNumber;
 
   void _setLoading(bool value) {
     _isLoading = value;
@@ -31,6 +33,7 @@ class AuthenticationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  //phali dafa signup ka lia
   Future<bool> signUpWithEmail({
     required String name,
     required String email,
@@ -41,43 +44,28 @@ class AuthenticationProvider extends ChangeNotifier {
     _setError(null);
 
     try {
-      await Future.delayed(const Duration(seconds: 1));
-
-      if (name.trim().isEmpty) {
-        throw Exception('Please enter your name');
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password.trim(),
+      );
+      if (name.trim().isNotEmpty) {
+        await credential.user?.updateDisplayName(name.trim());
+        _userName = name.trim();
       }
-      if (!email.contains('@')) {
-        throw Exception('Please enter a valid email address');
-      }
-      if (password.length < 6) {
-        throw Exception('Password must be at least 6 characters');
-      }
-      if (_registeredUsers.containsKey(email)) {
-        throw Exception('Account already exists with this email');
-      }
-
-      _registeredUsers[email] = {
-        'name': name.trim(),
-        'email': email.trim(),
-        'password': password,
-        'phone': phone?.trim() ?? '',
-      };
-
-      _userName = name.trim();
-      _userEmail = email.trim();
-      _currentPhoneNumber = phone?.trim();
-
       _setLoading(false);
       return true;
+    } on FirebaseAuthException catch (e) {
+      _setError(e.message ?? 'Signup failed');
+      _setLoading(false);
+      return false;
     } catch (e) {
-      _setError(e.toString().replaceAll('Exception: ', ''));
+      _setError(e.toString());
       _setLoading(false);
       return false;
     }
   }
 
-  //email and pass ka sath loin karna
-
+  //email aur pass ka sath login karna
   Future<bool> loginWithEmail({
     required String email,
     required String password,
@@ -86,88 +74,119 @@ class AuthenticationProvider extends ChangeNotifier {
     _setError(null);
 
     try {
-      await Future.delayed(const Duration(seconds: 1));
-
-      if (!_registeredUsers.containsKey(email)) {
-        throw Exception('No account found. Please Sign Up first.');
-      }
-      if (_registeredUsers[email]!['password'] != password) {
-        throw Exception('Incorrect password');
-      }
-
-      final user = _registeredUsers[email]!;
-      _userName = user['name'];
-      _userEmail = user['email'];
-      _currentPhoneNumber = user['phone'];
-
+      await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password.trim(),
+      );
       _setLoading(false);
       return true;
+    } on FirebaseAuthException catch (e) {
+      _setError(e.message ?? 'Login failed');
+      _setLoading(false);
+      return false;
     } catch (e) {
-      _setError(e.toString().replaceAll('Exception: ', ''));
+      _setError(e.toString());
       _setLoading(false);
       return false;
     }
   }
 
+  //google accout login
   Future<bool> loginWithGoogle() async {
     _setLoading(true);
     _setError(null);
 
     try {
-      await Future.delayed(const Duration(seconds: 1));
-      _userName = 'Google User';
-      _userEmail = 'googleuser@gmail.com';
+      final GoogleSignIn googleSignIn = GoogleSignIn.instance;
+      await googleSignIn.initialize();
+
+      final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+
+      await _auth.signInWithCredential(credential);
       _setLoading(false);
       return true;
+    } on FirebaseAuthException catch (e) {
+      _setError(e.message ?? 'Google login failed');
+      _setLoading(false);
+      return false;
     } catch (e) {
-      _setError('Google login failed');
+      _setError(e.toString());
       _setLoading(false);
       return false;
     }
   }
 
+  //otp send karna ka function
   Future<bool> sendOtp({required String phoneNumber}) async {
     _setLoading(true);
     _setError(null);
 
     try {
-      await Future.delayed(const Duration(seconds: 1));
-      if (phoneNumber.length < 10) {
-        throw Exception('Enter a valid phone number');
-      }
-
-      _currentPhoneNumber = phoneNumber;
-      _setLoading(false);
+      _currentPhoneNumber = phoneNumber.trim();
+      await _auth.verifyPhoneNumber(
+        phoneNumber: phoneNumber.trim(),
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          await _auth.signInWithCredential(credential);
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          _setError(e.message ?? 'Phone verification failed');
+          _setLoading(false);
+        },
+        codeSent: (String verId, int? resendToken) {
+          _verificationId = verId;
+          _setLoading(false);
+        },
+        codeAutoRetrievalTimeout: (String verId) {
+          _verificationId = verId;
+        },
+      );
       return true;
     } catch (e) {
-      _setError(e.toString().replaceAll('Exception: ', ''));
+      _setError(e.toString());
       _setLoading(false);
       return false;
     }
   }
 
+  //code verify code
   Future<bool> verifyOtp({required String otpCode}) async {
     _setLoading(true);
     _setError(null);
 
     try {
-      await Future.delayed(const Duration(seconds: 1));
-      if (otpCode != '123456') {
-        throw Exception('Invalid OTP. Use 123456 for testing.');
+      if (_verificationId == null) {
+        throw Exception('Verification ID missing. Resend OTP.');
       }
 
+      final credential = PhoneAuthProvider.credential(
+        verificationId: _verificationId!,
+        smsCode: otpCode.trim(),
+      );
+
+      await _auth.signInWithCredential(credential);
       _setLoading(false);
       return true;
+    } on FirebaseAuthException catch (e) {
+      _setError(e.message ?? 'Invalid OTP');
+      _setLoading(false);
+      return false;
     } catch (e) {
-      _setError(e.toString().replaceAll('Exception: ', ''));
+      _setError(e.toString());
       _setLoading(false);
       return false;
     }
   }
 
   Future<void> logout() async {
+    await GoogleSignIn.instance.signOut();
+    await _auth.signOut();
+    _verificationId = null;
     _userName = null;
-    _userEmail = null;
     _currentPhoneNumber = null;
     _errorMessage = null;
     notifyListeners();
