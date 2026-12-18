@@ -1,6 +1,5 @@
 import 'package:flutter_firebase_practice/auth_header.dart';
 import 'package:flutter_firebase_practice/authentication_provider.dart';
-import 'package:flutter_firebase_practice/home_page.dart';
 import 'package:flutter_firebase_practice/phone_number_page.dart';
 import 'package:flutter_firebase_practice/sign_up_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,12 +83,7 @@ class _LoginPageState extends State<LoginPage> {
 
                         if (!context.mounted) return;
 
-                        if (success) {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => const HomePage()),
-                          );
-                        } else {
+                        if (!success) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -124,11 +118,6 @@ class _LoginPageState extends State<LoginPage> {
                       if (!context.mounted) return;
 
                       if (scusses) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => HomePage()),
-                        );
-                      } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(

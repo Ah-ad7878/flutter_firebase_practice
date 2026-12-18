@@ -183,12 +183,17 @@ class AuthenticationProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await GoogleSignIn.instance.signOut();
-    await _auth.signOut();
-    _verificationId = null;
-    _userName = null;
-    _currentPhoneNumber = null;
-    _errorMessage = null;
-    notifyListeners();
+    try {
+      await _auth.signOut();
+      await GoogleSignIn.instance.signOut();
+    } catch (e) {
+      debugPrint('Logout error: $e');
+    } finally {
+      _verificationId = null;
+      _userName = null;
+      _currentPhoneNumber = null;
+      _errorMessage = null;
+      notifyListeners();
+    }
   }
 }

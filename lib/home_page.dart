@@ -61,11 +61,7 @@ class HomePage extends StatelessWidget {
                   onPressed: () async {
                     await context.read<AuthenticationProvider>().logout();
                     if (!context.mounted) return;
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginPage()),
-                      (route) => false,
-                    );
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                   },
                   icon: const Icon(Icons.logout),
                   label: const Text('Logout'),

@@ -1,6 +1,5 @@
 import 'package:flutter_firebase_practice/auth_header.dart';
 import 'package:flutter_firebase_practice/authentication_provider.dart';
-import 'package:flutter_firebase_practice/home_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -118,17 +117,9 @@ class _OtpPageState extends State<OtpPage> {
                       if (!context.mounted) return;
 
                       if (success) {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(builder: (_) => const HomePage()),
-                          (route) => false,
-                        );
-                      } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
-                              provider.errorMessage ?? 'Invalid OTP',
-                            ),
+                            content: Text('Login with phoneNumber'),
                             backgroundColor: Colors.red,
                           ),
                         );
